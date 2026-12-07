@@ -75,15 +75,22 @@ function readStep(match: RegExpMatchArray): NowcastStep | null {
   }
 }
 
-export function readPoint(search: string): Point | null {
-  const params = new URLSearchParams(search)
-  const lat = readNumber(params.get('lat') ?? undefined)
-  const lon = readNumber(params.get('lon') ?? undefined)
-
+function readPointPair(lat: number | null, lon: number | null): Point | null {
   if (lat === null || lon === null) return null
   if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null
-
   return { lat, lon }
+}
+
+export function readPoint(search: string): Point | null {
+  const params = new URLSearchParams(search)
+  const direct = readPointPair(
+    readNumber(params.get('lat') ?? undefined),
+    readNumber(params.get('lon') ?? undefined),
+  )
+  if (direct) return direct
+
+  const parts = params.get('ll')?.split(/[_ ,]/).filter(Boolean) ?? []
+  return readPointPair(readNumber(parts[1]), readNumber(parts[0]))
 }
 
 export function parseNowcastSteps(html: string) {
@@ -275,7 +282,9 @@ export function tileWindow(point: Point, step: NowcastStep) {
   }
 }
 
-export const isRainPixel = (red: number, alpha: number) => red !== 0 && alpha > 127
+const RAIN_ALPHA = 0.0625
+
+export const isRainPixel = (_red: number, alpha: number) => alpha / 255 >= RAIN_ALPHA
 
 export async function readPngRain(blob: Blob, col = 0, row = 0) {
   const bitmap = await createImageBitmap(blob)
