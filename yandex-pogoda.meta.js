@@ -6,6 +6,7 @@
 // @homepage    https://greasify.github.io/yandex-pogoda-userscript/
 // @match       https://yandex.ru/pogoda/*/maps/nowcast*
 // @grant       none
+// @run-at      document-start
 // @updateURL   https://greasify.github.io/yandex-pogoda-userscript/yandex-pogoda.meta.js
 // @downloadURL https://greasify.github.io/yandex-pogoda-userscript/yandex-pogoda.user.js
 // ==/UserScript==
