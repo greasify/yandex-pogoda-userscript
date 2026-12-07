@@ -32,3 +32,21 @@
     line-height: 16px;
   }
 }
+
+[class*='AppReportForm_container']:is(
+  [class*='container_invisible'],
+  [class*='newReport_hiddenContainer'],
+  .emptyReport
+) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  animation: none !important;
+  max-height: 400px !important;
+  overflow: visible !important;
+
+  &,
+  & * {
+    visibility: visible !important;
+  }
+}

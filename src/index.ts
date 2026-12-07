@@ -160,6 +160,26 @@ function showStatus(title: string, meta: string) {
   scheduleStatus()
 }
 
+function showReport() {
+  if (statusFrame) {
+    cancelAnimationFrame(statusFrame)
+    statusFrame = 0
+  }
+  renderStatus()
+}
+
+function reloadPage() {
+  showReport()
+  if (document.visibilityState === 'hidden') {
+    location.reload()
+    return
+  }
+
+  requestAnimationFrame(() => {
+    location.reload()
+  })
+}
+
 function watchStatus() {
   const observer = new MutationObserver(() => {
     const map = document.querySelector(MAP_LAYER)
@@ -170,7 +190,7 @@ function watchStatus() {
 
 function scheduleReload() {
   setTimeout(() => {
-    location.reload()
+    reloadPage()
   }, RELOAD_MS)
 }
 
@@ -262,7 +282,7 @@ function ensurePin(point: Point) {
 
   if (document.readyState === 'loading') return false
 
-  location.reload()
+  reloadPage()
   return true
 }
 
@@ -376,7 +396,8 @@ async function checkPoint(point: Point) {
     if (!isSamePoint(point)) return
 
     const title = raining ? 'Осадки' : 'Нет осадков'
-    const meta = (note: string) => `${step.displayTime} · ${note}`
+    const answer = raining ? 'Да' : 'Нет'
+    const meta = (note: string) => `${step.displayTime} · ${answer} · ${note}`
     const alreadyAnswered = wasAnswered(step.time, point)
 
     showStatus(title, meta(alreadyAnswered ? 'уже отправлено' : 'по карте'))
